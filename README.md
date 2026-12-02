@@ -2,7 +2,7 @@
 
 Official extension marketplace repository for **EVE Asset Builder (`eab_tools.exe`)**.
 
-This repository hosts the catalog index (`extensions.json`), a working **Hello World** reference extension, **AI agent skills/plugins** for building extensions with AI assistants, and submission guidelines for EAB extensions—including **Apps**, **Themes**, **Widgets**, and **Launchers**.
+This repository hosts the catalog index (`extensions.json`), official extensions (including **EVE Live** and **Hello World**), **AI agent skills/plugins** for building extensions with AI assistants, and submission guidelines for EAB extensions—including **Apps**, **Themes**, **Widgets**, and **Launchers**.
 
 ---
 
@@ -42,6 +42,7 @@ eab_tools.exe uninstall <extension_id>
 
 | Name | ID | Type | Version | Package |
 | :--- | :--- | :--- | :--- | :--- |
+| **EVE Live** | `eve_live` | `app` | `1.0.0` | [Source](./extensions/EAB_Builtin_Ext_EVE_Live/) · [eve_live.eabapk](./packages/eve_live.eabapk) |
 | **Hello World** | `com.chungsoftvn.hello-world` | `app` | `1.0.0` | [Source](./extensions/hello-world/) · [hello-world.eabapk](./packages/com.chungsoftvn.hello-world.eabapk) |
 
 ---
@@ -84,8 +85,10 @@ EAB-Marketplace/
 │   ├── README.md
 │   └── eab-extension-creator/  # AI agent skill, plugin.json, and starter templates
 ├── extensions/
-│   └── hello-world/            # Hello World extension source
+│   ├── EAB_Builtin_Ext_EVE_Live/ # EVE Live screen editor extension source
+│   └── hello-world/              # Hello World extension source
 ├── packages/
+│   ├── eve_live.eabapk
 │   └── com.chungsoftvn.hello-world.eabapk
 ├── extensions.json             # Marketplace catalog index read by EAB Tools
 ├── CONTRIBUTING.md             # Extension packaging & submission guidelines
