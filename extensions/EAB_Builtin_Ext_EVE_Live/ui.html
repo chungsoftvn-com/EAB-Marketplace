@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EVE Live</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<div id="root">
+  <div class="app-container flex-column m-0 overflow-hidden">
+    <div class="app-header">
+      <h1>📷 EVE Live</h1>
+      <p>Live viewport, coprocessor and display-list editor, registers and RAM_G / flash assets — driven by the <code>eve.emulator</code> service</p>
+    </div>
+
+    <div class="app-row flex-nowrap">
+      <!-- column 2 after the workbench rotation: input and output -->
+      <div class="left-col overflow-y-auto">
+        <div class="card col-12 col-sm-12 col-md-12" id="editor-card" data-eab-role="input">
+          <div class="card-title"><span>🧩 Commands</span>
+            <span id="editor-count" class="tag">0</span>
+          </div>
+          <div class="editor-bar">
+            <select id="cmd-pick" class="form-select" aria-label="Insert a command"
+                    title="Insert a command from the catalogue for the selected chip"></select>
+            <button class="btn btn-secondary" type="button" onclick="insertPicked()">＋ Insert</button>
+          </div>
+          <div class="editor-wrap">
+            <pre id="editor-highlight" class="editor-highlight" aria-hidden="true"></pre>
+            <textarea id="editor" class="editor-input code" spellcheck="false" rows="10" wrap="off"
+                      placeholder="CMD_DLSTART()&#10;CLEAR_COLOR_RGB(0x101820)&#10;BEGIN(RECTS)&#10;VERTEX2F(0, 0)&#10;VERTEX2F(479, 271)&#10;END()&#10;CMD_SWAP()"></textarea>            <div id="editor-suggest" class="editor-suggest hidden" role="listbox"></div>
+            <div id="arg-pop" class="arg-pop hidden" role="listbox"></div>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-primary" type="button" onclick="runEditor()">▶ Execute</button>
+            <button class="btn btn-secondary" type="button" onclick="readBack()">📥 Read back</button>
+            <button class="btn btn-secondary" type="button" onclick="clearEditor()">🗑 Clear</button>
+          </div>
+          <div class="hint">One command per line: <code>NAME(arg, arg…)</code> or raw hex words. Coprocessor and display-list commands share this buffer; <code>CMD_*</code> words go to the FIFO, the rest build the display list. Hover an argument to pick a constant.</div>
+        </div>
+
+        <div class="card col-12 col-sm-12 col-md-12" id="assets-card" data-eab-role="input">
+          <div class="card-title"><span>🗂️ Assets <span id="asset-count" class="tag">0</span></span>
+            <button id="btn-add-asset" class="btn btn-secondary btn-sm" type="button" onclick="assetAddFiles()">＋ Add files…</button>
+            <button id="btn-add-asset-folder" class="btn btn-secondary btn-sm" type="button" onclick="assetAddFolder()">📁 Add folder</button>
+            <button id="btn-clear-assets" class="btn btn-secondary btn-sm hidden" type="button" onclick="assetClearAll()">🗑 Clear all</button>
+          </div>
+          <div class="drop-zone align-items-center flex-column justify-content-center" id="asset-drop-zone"
+               data-for="asset-entries" data-picker="btn-add-asset" tabindex="0" role="button"
+               aria-label="Drop assets or browse">
+            <span class="dz-icon">🗂️</span>
+            <div>Drop assets here</div>
+            <div>or paste a file here from your clipboard</div>
+            <div>or click to browse — PNG, JPG, RAW, BIN…</div>
+            <div class="dz-progress" aria-hidden="true"><div class="dz-progress-fill"></div></div>
+          </div>
+          <div id="asset-empty" class="file-list-empty">No assets yet — drop a file above or click "Add files…".</div>
+          <div id="asset-entries" class="asset-entries"></div>
+          <div class="hint gen-legend">name · storage · RAM_G · preview · bytes · status</div>
+          <div class="gen-add-row">
+            <button class="btn btn-secondary" type="button" onclick="assetAddEntry()">＋ Add entry</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- column 3 after the workbench rotation: preview and result -->
+      <div class="mid-col overflow-y-auto">
+        <div class="card col-12 col-sm-12 col-md-12" id="viewport-card" data-eab-role="preview">
+          <div class="card-title">🖼️ Viewport</div>
+          <div class="viewport-wrap">
+            <img id="viewport" alt="emulator viewport">
+          </div>
+          <div class="hint" id="viewport-hint">Start the emulator, then drop an asset here to upload it.</div>
+        </div>
+
+        <div class="card col-12 col-sm-12 col-md-12" id="status-card" data-eab-role="result">
+          <div class="card-title">📊 Status / 🎯 Touch</div>
+          <div class="kv" id="status-kv"><span class="dim">not connected</span></div>
+          <div class="kv" id="touch-kv"><span class="dim">click the viewport</span></div>
+        </div>
+
+        <div class="card col-12 col-sm-12 col-md-12" id="log-card" data-eab-role="result">
+          <div class="card-title">📝 Log</div>
+          <pre id="log" class="log-pane"></pre>
+        </div>
+
+        <div id="error-panel" class="alert alert-danger hidden col-12 col-sm-12 col-md-12" data-eab-role="alert"></div>
+      </div>
+
+      <!-- column 1 after the workbench rotation: chip and options -->
+      <div class="right-col overflow-y-auto">
+        <div class="card col-12 col-sm-12 col-md-12" id="chip-card" data-eab-role="chip">
+          <div class="card-title">🔳 EVE Chip</div>
+          <select id="chip-one" class="form-select" aria-label="EVE chip"
+                  title="The part name you have (FT813, BT883…). The command and register lists follow the generation.">
+            <option value="">Select chip…</option>
+          </select>
+          <div class="hint">Pick an EVE chip.</div>
+          <div id="chip-sources" hidden>
+            <div class="chip-pick">
+              <span data-chip-label="gen">Chip generation</span>
+              <select id="chip-gen" onchange="onChipPick('gen')" class="form-select">
+                <option value=""></option>
+                <option value="FT80X">FT80x · FT800 / FT801</option>
+                <option value="FT81X">FT81x · FT810 / FT811 / FT812 / FT813</option>
+                <option value="BT88X">BT88x · BT880 / BT881 / BT882 / BT883</option>
+                <option value="BT81X">BT81x · BT815 / BT816 / BT817 / BT818</option>
+                <option value="BT82X" selected>BT82x · BT820</option>
+              </select>
+            </div>
+            <div class="chip-pick">
+              <span data-chip-label="part">🔳 EVE Chip</span>
+              <select id="chip-name" onchange="onChipPick('part')" class="form-select">
+                <option value=""></option>
+                <option value="FT800">FT800</option>
+                <option value="FT801">FT801</option>
+                <option value="FT810">FT810</option>
+                <option value="FT811">FT811</option>
+                <option value="FT812">FT812</option>
+                <option value="FT813">FT813</option>
+                <option value="BT880">BT880</option>
+                <option value="BT881">BT881</option>
+                <option value="BT882">BT882</option>
+                <option value="BT883">BT883</option>
+                <option value="BT815">BT815</option>
+                <option value="BT816">BT816</option>
+                <option value="BT817">BT817</option>
+                <option value="BT818">BT818</option>
+                <option value="BT820" selected>BT820</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card col-12 col-sm-12 col-md-12" id="session-card" data-eab-role="options">
+          <div class="card-title"><span>🔌 Screen</span>
+            <span id="run-status" class="eab-run-status"></span>
+          </div>
+          <div class="opt-body">
+            <div class="opt-field">
+              <label for="width" class="form-label">Width</label>
+              <input id="width" type="number" class="input-field form-control" value="480" min="16" max="4096">
+            </div>
+            <div class="opt-field">
+              <label for="height" class="form-label">Height</label>
+              <input id="height" type="number" class="input-field form-control" value="272" min="16" max="4096">
+            </div>
+          </div>
+          <div class="card-actions">
+            <button id="btn-start" class="btn btn-primary" type="button" onclick="startSession()">▶ Start</button>
+            <button id="btn-stop" class="btn btn-secondary" type="button" onclick="stopSession()">⏹ Stop</button>
+            <button id="btn-reset" class="btn btn-secondary" type="button" onclick="resetScreen()">⟲ Reset</button>
+          </div>
+          <div class="hint">The emulator itself lives in the Emulator Provider extension.</div>
+        </div>
+
+        <div class="card col-12 col-sm-12 col-md-12" id="samples-card" data-eab-role="options">
+          <div class="card-title">🎨 Samples</div>
+          <div class="sample-list" id="sample-list"></div>
+          <div class="hint">Each sample copies its commands into the 🧩 Commands editor.</div>
+        </div>
+
+        <div class="card col-12 col-sm-12 col-md-12" id="registers-card" data-eab-role="options">
+          <div class="card-title"><span>🎛️ Registers</span>
+            <span id="reg-count" class="tag">0</span>
+          </div>
+          <div class="opt-body">
+            <div class="opt-field">
+              <label for="reg-search" class="form-label">Find</label>
+              <input id="reg-search" type="text" class="input-field form-control" placeholder="name or address"
+                     oninput="renderRegisterList()">
+            </div>
+            <div class="opt-field">
+              <label for="reg-pick" class="form-label">Register</label>
+              <select id="reg-pick" class="form-select" onchange="onRegisterPick()"></select>
+            </div>
+            <div class="opt-field">
+              <label for="reg-addr" class="form-label">Address</label>
+              <input id="reg-addr" type="text" class="input-field code form-control" value="0x302000">
+            </div>
+            <div class="opt-field">
+              <label for="reg-value" class="form-label">Value</label>
+              <input id="reg-value" type="text" class="input-field code form-control" value="0">
+            </div>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-primary" type="button" onclick="writeReg()">✎ Write</button>
+            <button class="btn btn-secondary" type="button" onclick="readRegs()">⟳ Read 32</button>
+          </div>
+          <div class="kv" id="reg-kv"><span class="dim">read the register block</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="eve-commands.js"></script>
+<script src="eve-registers.js"></script>
+<script src="ui.js"></script>
+<script src="shell_bridge_late.js"></script>
+<script src="workbench.js"></script>
+<script src="dropzone.js"></script>
+<script src="click_safety.js"></script>
+<script src="tooltips.js"></script>
+<script>
+/* eab-select-keep-focus: keep a combobox focused after a pick so the arrow keys keep changing it. */
+document.addEventListener('change', function (event) {
+  var el = event.target;
+  if (event.isTrusted === false) return;
+  if (!el || el.tagName !== 'SELECT' || el.disabled || el.multiple) return;
+  var id = el.id;
+  setTimeout(function () {
+    var target = (id && document.getElementById(id)) || el;
+    if (!target.isConnected || target.disabled || document.activeElement === target) return;
+    try { target.focus({ preventScroll: true }); } catch (err) { try { target.focus(); } catch (e2) { } }
+  }, 0);
+}, true);
+</script>
+</body>
+</html>

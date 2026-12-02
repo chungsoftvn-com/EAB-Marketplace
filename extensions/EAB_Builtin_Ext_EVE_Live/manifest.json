@@ -1,0 +1,24 @@
+{
+  "id": "eve_live",
+  "date_install": "2026-11-07_21:05:00:000",
+  "category": "eve_custom",
+  "name": "EVE Live",
+  "version": "1.0.0",
+  "extension_type": "app",
+  "engine": "native",
+  "author": "EAB User",
+  "description": "EVE Screen Editor: live emulator viewport, touch input, a chip-aware coprocessor + display-list editor with auto-complete and constant pickers, register lookup by name or address, and a RAM_G / flash asset queue. Uses the eve.emulator service, so it never loads an emulator DLL itself.",
+  "icon": "\ud83d\udcf7",
+  "ui": "ui.html",
+  "cli_commands": [],
+  "permissions": [
+    "gui.render",
+    "gui.components",
+    "fs.read",
+    "fs.write"
+  ],
+  "dependencies": {},
+  "app_dlls": [],
+  "api_version": "2.0",
+  "start_with_eab": "no"
+}
