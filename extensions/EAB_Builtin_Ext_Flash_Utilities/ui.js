@@ -2015,7 +2015,8 @@ var BLOB_ROOT = 'flash_blob';
 var BLOB_FAMILIES = [
   { key: 'bt82x', label: 'BT82X · BT820', dir: 'bt82x' },
   { key: 'BT815/6', label: 'BT815/6 · BT815 / BT816', dir: 'bt815_6-blob' },
-  { key: 'BT817/8', label: 'BT817/8 · BT817 / BT818', dir: 'bt817_8-blob' }
+  { key: 'BT817/8', label: 'BT817/8 · BT817 / BT818', dir: 'bt817_8-blob' },
+  { key: 'BT819', label: 'BT819 · BT819', dir: 'bt819-blob' }
 ];
 var blobScan = null;
 var blobScanPromise = null;
@@ -2030,7 +2031,11 @@ function blobFamily(key) {
 /* The chip picked in the generator decides the family; the legacy programmer
    chip only stands in when no chip is picked at all. */
 function blobFamilyKey() {
-  if (chipGeneration()) return chipGroup() === 'bt82x' ? 'bt82x' : String($('#fp-chip').val() || 'BT815/6');
+  if (chipGeneration()) {
+    if (chipGroup() === 'bt82x') return 'bt82x';
+    if (chipPart() === 'BT819') return 'BT819';
+    return String($('#fp-chip').val() || 'BT815/6');
+  }
   return String($('#fp-chip').val() || 'BT815/6');
 }
 function blobFamilyDir() {
@@ -2135,7 +2140,7 @@ function onBlobReleaseChip() {
   if (fam.key === 'bt82x') {
     if ($name.length) $name.val('BT820');
   } else if ($name.length) {
-    $name.val(fam.key === 'BT817/8' ? 'BT817' : 'BT815');
+    $name.val(fam.key === 'BT819' ? 'BT819' : (fam.key === 'BT817/8' ? 'BT817' : 'BT815'));
   }
   window.onChipPick('part');
 }

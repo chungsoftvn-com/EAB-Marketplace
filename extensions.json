@@ -20,7 +20,7 @@
     {
       "id": "flash_utilities",
       "name": "Flash Utilities",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "type": "app",
       "author": "EAB User",
       "description": "Build flash images and program SPI flash. Commands: bt82x flash_gen, Legacy flash_gen, bt82x flash_prog, Legacy flash_prog",

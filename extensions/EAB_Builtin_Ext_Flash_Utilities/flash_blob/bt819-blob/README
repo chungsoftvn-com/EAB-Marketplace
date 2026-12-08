@@ -1,0 +1,8 @@
+BT819 Flash Driver Blob
+=======================
+
+BT819.blob in this folder is the 4 KB flash driver blob used when building
+flash images for BT819.
+
+For the BT815/6 and BT817/8 NOR blob history, see ../bt815_6-blob/README and
+../bt817_8-blob/README.
