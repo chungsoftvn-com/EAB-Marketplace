@@ -1,0 +1,64 @@
+{
+  "id": "flash_utilities",
+  "date_install": "2026-10-15_08:00:00:007",
+  "category": "flashing",
+  "name": "Flash Utilities",
+  "version": "1.0.1",
+  "extension_type": "app",
+  "engine": "native",
+  "author": "EAB User",
+  "description": "Build flash images and program SPI flash. Commands: bt82x flash_gen, Legacy flash_gen, bt82x flash_prog, Legacy flash_prog",
+  "icon": "\ud83d\udcbe",
+  "ui": "ui.html",
+  "cli_commands": [
+    "bt82x flash_gen",
+    "ft80x flash_gen",
+    "ft81x flash_gen",
+    "bt88x flash_gen",
+    "bt81x flash_gen",
+    "bt82x flash_prog",
+    "ft80x flash_prog",
+    "ft81x flash_prog",
+    "bt88x flash_prog",
+    "bt81x flash_prog",
+    "pico-probe",
+    "pico-flash",
+    "pico-reload",
+    "pico-eve-connect",
+    "pico-eve-text",
+    "pico-eve-init",
+    "pico-eve-reset",
+    "pico-get-mcu",
+    "pico-set-mcu",
+    "pico-read-screen",
+    "pico-write-screen"
+  ],
+  "permissions": [
+    "gui.render",
+    "gui.components",
+    "fs.read",
+    "fs.write",
+    "process.spawn",
+    "cli.bt82x",
+    "cli.legacy",
+    "cli.both"
+  ],
+  "dependencies": {
+    "zlib": "^1.2",
+    "uf2conv4eve": "^1.0"
+  },
+  "app_dlls": [
+    "native/flash_cvt.dll"
+  ],
+  "api_version": "2.0",
+  "start_with_eab": "yes",
+  "context_menus": [
+    {
+      "id": "flash",
+      "label": "Flash to eve",
+      "extensions": [],
+      "command": "flash_prog",
+      "order": 20
+    }
+  ]
+}

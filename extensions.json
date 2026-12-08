@@ -18,17 +18,17 @@
       "repository": "https://github.com/chungsoftvn-com/EAB-Marketplace"
     },
     {
-      "id": "eve_live",
-      "name": "EVE Live",
-      "version": "1.0.0",
+      "id": "flash_utilities",
+      "name": "Flash Utilities",
+      "version": "1.0.1",
       "type": "app",
       "author": "EAB User",
-      "description": "EVE Screen Editor: live emulator viewport, touch input, a chip-aware coprocessor + display-list editor with auto-complete and constant pickers, register lookup by name or address, and a RAM_G / flash asset queue. Uses the eve.emulator service, so it never loads an emulator DLL itself.",
+      "description": "Build flash images and program SPI flash. Commands: bt82x flash_gen, Legacy flash_gen, bt82x flash_prog, Legacy flash_prog",
       "downloads": 0,
       "rating": 5.0,
       "icon_url": null,
-      "package_url": "https://raw.githubusercontent.com/chungsoftvn-com/EAB-Marketplace/main/packages/eve_live.eabapk",
-      "homepage": "https://github.com/chungsoftvn-com/EAB-Marketplace/tree/main/extensions/EAB_Builtin_Ext_EVE_Live",
+      "package_url": "https://raw.githubusercontent.com/chungsoftvn-com/EAB-Marketplace/main/packages/flash_utilities.eabapk",
+      "homepage": "https://github.com/chungsoftvn-com/EAB-Marketplace/tree/main/extensions/EAB_Builtin_Ext_Flash_Utilities",
       "repository": "https://github.com/chungsoftvn-com/EAB-Marketplace"
     }
   ]
